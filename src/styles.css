@@ -275,6 +275,8 @@ input:focus, select:focus { border-color: var(--forest); }
   width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
   text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 12px 0; cursor: pointer;
 }
+.result-btn > span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.result-btn > strong { flex-shrink: 0; white-space: nowrap; }
 .result-panel { display: flex; flex-direction: column; gap: 8px; padding: 0 0 14px; }
 
 /* Weight */
@@ -440,6 +442,8 @@ h1:focus { outline: none; }
 .name-btn:hover .entry-name, .name-btn:focus-visible .entry-name { text-decoration-color: currentColor; }
 .chev { color: var(--muted); font-size: 0.8rem; }
 .plan-row { flex-wrap: wrap; }
+/* A long name wraps inside its own column, instead of pushing the calories onto a new line. */
+.plan-row .entry-main { flex: 1 1 0; min-width: 0; }
 .plan-details { flex-basis: 100%; min-width: 0; }
 .meal-details { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 4px; }
 .meal-details h4 { margin: 10px 0 0; font-size: 0.95rem; font-weight: 800; }
