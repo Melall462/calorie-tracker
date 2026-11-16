@@ -287,6 +287,6 @@ All rights reserved. The code is public so it can be read and evaluated, but it 
 
 - **Age:** creating an account needs a tick on "I'm 18 or over".
 - **Wellbeing:** a short note with New Zealand's free 1737 helpline (call or text) appears on the welcome screen and in Account.
-- **Feedback:** "Send feedback" opens the person's own email app addressed to `VITE_CONTACT_EMAIL`. It shows only when that is set.
+- **Feedback:** "Send feedback" opens Gmail in a new tab (or, via a small second link, the device email app) with a message addressed to `VITE_CONTACT_EMAIL`. It shows only when that is set.
 - **Rate limits:** the app tells the hourly email cap apart from the per-network request limit, rests the buttons for a short time after either, and reminds people they can use Nutrily without an account.
 - **Scanned foods:** if a product's calories don't fit its protein, carbs and fat (the same check used on AI meals), the scan result says "This looks off" and asks the person to check the label.

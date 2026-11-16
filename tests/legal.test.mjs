@@ -52,7 +52,8 @@ ok('the kinds of data the policy lists match what the app keeps and exports', ['
 
 // Every company the code contacts must be named in the policy. A new one makes this fail until the policy is updated.
 const DISCLOSED = { 'world.openfoodfacts.org': 'Open Food Facts', 'fonts.googleapis.com': 'Google Fonts', 'fonts.gstatic.com': 'Google Fonts', 'api.anthropic.com': 'Anthropic' };
-const NOT_A_SERVICE = new Set(['localhost', '127.0.0.1', 'www.w3.org']);
+// mail.google.com is only a link the person chooses to open (feedback email); Nutrily itself never contacts it.
+const NOT_A_SERVICE = new Set(['localhost', '127.0.0.1', 'www.w3.org', 'mail.google.com']);
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(dir, e.name))) : /\.(jsx?|tsx?|html|css)$/.test(e.name) ? [path.join(dir, e.name)] : []));
 const files = [...walk('src'), ...walk('supabase/functions'), 'index.html'];
 const hosts = new Set();
