@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useCloud } from '../lib/CloudContext.js';
 import PasswordField from './PasswordField.jsx';
 
+const LIMIT_PAUSE = { requests: 60, email: 120 }; // seconds the buttons rest after a "too many" answer
 const RESEND_SECONDS = 60; // how long before another reset email can be requested (it also protects the free email allowance)
 
 // Sign in or create an account with an email and password, or ask for a link to choose a new password.
@@ -15,6 +16,8 @@ export default function AuthForm({ onDone, startIn = 'signin' }) {
   const [message, setMessage] = useState(null); // { text, error }
   const [sentTo, setSentTo] = useState(null); // the address a reset link was just requested for
   const [wait, setWait] = useState(0); // seconds until another reset email can be requested
+  const [adult, setAdult] = useState(false); // the "I'm 18 or over" tick, needed to create an account
+  const [pause, setPause] = useState(0); // seconds the sign in and create buttons rest after a rate limit
 
   useEffect(() => {
     if (wait <= 0) return undefined;
@@ -22,14 +25,32 @@ export default function AuthForm({ onDone, startIn = 'signin' }) {
     return () => clearTimeout(timer);
   }, [wait]);
 
+  useEffect(() => {
+    if (pause <= 0) return undefined;
+    const timer = setTimeout(() => setPause((p) => p - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [pause]);
+
+  // After a "too many attempts" answer, rest the buttons so people don't keep tapping and make the wait longer.
+  function rest(result) {
+    if (result.limited) setPause(LIMIT_PAUSE[result.limited] ?? LIMIT_PAUSE.requests);
+  }
+
   async function submit(e) {
     e.preventDefault();
+    if (pause > 0) return;
+    if (mode === 'signup' && !adult) {
+      setMessage({ text: 'Tick the box to confirm you are 18 or over.', error: true });
+      return;
+    }
     setBusy(true);
     setMessage(null);
     try {
       const result = mode === 'signin' ? await cloud.signIn(email.trim(), password) : await cloud.signUp(email.trim(), password);
-      if (result.error) setMessage({ text: result.error, error: true });
-      else if (result.needsConfirmation) {
+      if (result.error) {
+        setMessage({ text: result.error, error: true });
+        rest(result);
+      } else if (result.needsConfirmation) {
         setMessage({ text: 'Check your email for a confirmation link, then come back and sign in.' });
         setMode('signin');
         setPassword('');
@@ -48,8 +69,10 @@ export default function AuthForm({ onDone, startIn = 'signin' }) {
     setMessage(null);
     try {
       const result = await cloud.resetPassword(email.trim());
-      if (result.error) setMessage({ text: result.error, error: true });
-      else {
+      if (result.error) {
+        setMessage({ text: result.error, error: true });
+        if (result.limited) setWait(LIMIT_PAUSE[result.limited] ?? LIMIT_PAUSE.requests);
+      } else {
         setSentTo(email.trim());
         setWait(RESEND_SECONDS);
       }
@@ -83,6 +106,7 @@ export default function AuthForm({ onDone, startIn = 'signin' }) {
             {message.text}
           </p>
         )}
+        {wait > 0 && message?.error && <p className="muted small">You can keep using Nutrily without an account. Your data stays on this device.</p>}
         <button
           type="button"
           className="link-btn"
@@ -123,8 +147,14 @@ export default function AuthForm({ onDone, startIn = 'signin' }) {
           Forgot password?
         </button>
       )}
-      <button className="btn" type="submit" disabled={busy}>
-        {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+      {mode === 'signup' && (
+        <label className="check">
+          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+          <span>I&apos;m 18 or over</span>
+        </label>
+      )}
+      <button className="btn" type="submit" disabled={busy || pause > 0 || (mode === 'signup' && !adult)}>
+        {busy ? 'Please wait…' : pause > 0 ? `Try again in ${pause} s` : mode === 'signin' ? 'Sign in' : 'Create account'}
       </button>
       {mode === 'signup' && (
         <p className="muted small">
@@ -140,6 +170,7 @@ export default function AuthForm({ onDone, startIn = 'signin' }) {
           {message.text}
         </p>
       )}
+      {pause > 0 && <p className="muted small">You can keep using Nutrily without an account. Your data stays on this device.</p>}
       <button
         type="button"
         className="link-btn"

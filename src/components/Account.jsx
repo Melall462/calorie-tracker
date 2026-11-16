@@ -5,6 +5,8 @@ import BodyStats from './BodyStats.jsx';
 import Weight from './Weight.jsx';
 import FoodPreferences from './FoodPreferences.jsx';
 import CloudCard from './CloudCard.jsx';
+import Wellbeing from './Wellbeing.jsx';
+import FeedbackLink from './FeedbackLink.jsx';
 import { useCloud } from '../lib/CloudContext.js';
 
 const FIELDS = [
@@ -73,8 +75,10 @@ export default function Account({ goals, onSaveGoals, profile, setProfile, weigh
       <p className="muted small account-footer">
         <a className="link-btn" href="#privacy">
           Privacy policy
-        </a>
+        </a>{' '}
+        <FeedbackLink />
       </p>
+      <Wellbeing />
     </>
   );
 }

@@ -242,7 +242,7 @@ For this to work the site address must be allowed in Supabase: Authentication > 
 - Meals with unbelievable numbers (more than 3,500 kcal in a serving, or calories that do not match the protein, carbs and fat) are skipped rather than saved.
 - AI-written recipes are labelled **AI-written**, with a reminder to check the ingredients. The same screen tags any recipe in the book that conflicts with your preferences, including ones you wrote yourself.
 - This is a keyword screen, not a guarantee. It cannot see inside "sauce", and the lists are not complete. Halal and kosher are only partly screened (pork, alcohol, shellfish, meat with dairy). The app always tells people to check ingredients themselves, especially with an allergy.
-- Only signed-in accounts can use it, each is limited to **40 AI requests a day** (a week uses 7), and the request is validated and trimmed on the server before it reaches the model.
+- Only signed-in accounts can use it, each is limited to **10 AI requests a day** (a week uses 7), and the request is validated and trimmed on the server before it reaches the model.
 
 ### Set it up
 
@@ -260,7 +260,7 @@ The function writes what actually went wrong to its logs: Supabase dashboard > E
 - "AI planning is not set up yet": the `ANTHROPIC_API_KEY` secret is missing.
 - "Could not read the plan the AI wrote" or "The AI ran out of room": the logs show Claude's stop reason, token usage, and the start and end of its reply.
 - "The AI service is not available right now": Anthropic returned an error (the logs include its message, for example a missing key, no credit, or a spend limit reached).
-- "You have used all 40 AI requests for today": the per-person daily limit.
+- "You have used all 10 AI requests for today": the per-person daily limit.
 
 Notes for developers: the newest Claude models (Sonnet 5.5, Haiku 5.5) **think before they answer, and that thinking counts towards `max_tokens`**, which is why the request allows 12,000 tokens and sets the thinking effort to medium. They also **reject prefilled replies and forced tool calls**, so the function asks for the reply in a fixed shape with structured outputs (`output_config.format`), falls back to plain text once if the model refuses that, and, if a reply is ever cut off, keeps every meal that finished instead of losing the plan. The function logs the real token usage of every successful request (`AI usage` in the function logs), so actual costs can be checked. Thinking adds output tokens, so a request costs somewhat more than the plain estimate: still a few cents at most on Sonnet 5.5 and a fraction of a cent on Haiku 5.5 (set `ANTHROPIC_MODEL=claude-haiku-5-5` to use the cheaper model).
 
@@ -278,3 +278,15 @@ Notes for developers: the newest Claude models (Sonnet 5.5, Haiku 5.5) **think b
 `npm test` runs eleven suites (370 checks): the sync engine including My foods (74), the forgot-password pieces (18: reading the email link, and the calls to Supabase and their error messages), the app's side of deleting an account and the data export (14), the delete-account function's decisions (21: nothing is deleted without a checked password), the privacy policy (54: well formed, safe settings, and checked against what the code really contacts and sends), My foods itself (27: saving, ordering, cleaning, the size cap and the diet and allergy tags), the safety screen (28), the planner data (15), the AI orchestration including instructions and borrowing from the recipe book (59), the recipe helpers (13) and the Edge Function's request checking, prompt, partial days, request shape and reply reader (47). They cover hostile and malformed replies, allergens leaking through, failures part-way, cancelling, replies that are cut off, and prompt injection through cuisines or likes. The screens were tested in a real browser (531 checks) against a fake AI service, a fake barcode database and a fake cloud, including the whole scan-and-save workflow (an empty list prompting a scan, a scan saving its food, a failed scan opening Custom with the barcode kept, finding a saved barcode again without the internet, removing a food, diet and allergy filtering of saved foods, the 150-food cap, saved foods syncing between two devices, saved foods in the meal builder, and the whole forgot-password flow including a link used twice, a made-up link, an address with no account and a reload part-way, the show-password button, and deleting an account: wrong password, offline, keeping or clearing the device's data, a new account taking the data over, another device, and the privacy policy page with every link to it), tapping a meal for its details, scaling amounts, jumping to the recipe book, borrowing meals, a nearly full recipe book, generating a week, separate meals, allergen removal, a limit reached, the AI not being set up, Stop, and the plan syncing between two devices.
 
 Against the real services: the Edge Function is deployed on the Nutrily project and has generated plans with the real Anthropic API. The first real run found a bug the fake service could not (the model's thinking used up the token limit), which is now fixed and covered by tests. The newest changes (steps and borrowing) have passed every test but still need a first real run: generate a one-day plan and check the steps, then a week with borrowing on.
+
+## Licence
+
+All rights reserved. The code is public so it can be read and evaluated, but it may not be copied, modified, hosted or reused without written permission. See `LICENSE`.
+
+## Safety and sign-up details
+
+- **Age:** creating an account needs a tick on "I'm 18 or over".
+- **Wellbeing:** a short note with New Zealand's free 1737 helpline (call or text) appears on the welcome screen and in Account.
+- **Feedback:** "Send feedback" opens the person's own email app addressed to `VITE_CONTACT_EMAIL`. It shows only when that is set.
+- **Rate limits:** the app tells the hourly email cap apart from the per-network request limit, rests the buttons for a short time after either, and reminds people they can use Nutrily without an account.
+- **Scanned foods:** if a product's calories don't fit its protein, carbs and fat (the same check used on AI meals), the scan result says "This looks off" and asks the person to check the label.

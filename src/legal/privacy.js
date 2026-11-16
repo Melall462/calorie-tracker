@@ -3,7 +3,7 @@
 // This describes how Nutrily actually works today. If the app starts doing something new with people's information
 // (a new service, a new kind of data, analytics), this text has to change in the same commit. The test fails if the
 // code starts contacting a company the policy does not mention.
-export const PRIVACY_UPDATED = '12 November 2026';
+export const PRIVACY_UPDATED = '16 November 2026';
 
 // Block types: a paragraph (string), a list ({ list: [...] }), or the contact details ({ contact: true }).
 export function buildPrivacyPolicy({ operator = '', email = '' } = {}) {
@@ -138,7 +138,7 @@ export function buildPrivacyPolicy({ operator = '', email = '' } = {}) {
       {
         id: 'children',
         title: 'Children',
-        blocks: ['Nutrily is for people aged 18 and over. It is not designed for children, and we do not knowingly collect information from them.'],
+        blocks: ['Nutrily is for people aged 18 and over. Creating an account needs a tick to confirm this. It is not designed for children, and we do not knowingly collect information from them.'],
       },
       {
         id: 'safely',

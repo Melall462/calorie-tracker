@@ -59,6 +59,13 @@ export function sumEntries(entries) {
 export const macroCalories = ({ protein, carbs, fat }) => protein * 4 + carbs * 4 + fat * 9;
 
 export const round1 = (n) => Math.round(n * 10) / 10;
+
+// Calories should roughly match the protein, carbs and fat (4, 4 and 9 kcal per gram). True when they clearly do not,
+// so the numbers should not be trusted. Used for AI meals and for scanned products.
+export function caloriesLookOff(calories, protein, carbs, fat) {
+  const fromMacros = 4 * protein + 4 * carbs + 9 * fat;
+  return Math.abs(fromMacros - calories) > 0.35 * calories + 50;
+}
 export const percent = (value, goal) => (goal > 0 ? Math.min(100, (value / goal) * 100) : 0);
 
 // Weight is stored as { "YYYY-MM-DD": kg }, one entry per day.

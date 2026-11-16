@@ -3,7 +3,7 @@
 // the person's allergies and diet before it can be saved. Pure functions apart from the `planner` call you pass in.
 import { mealFlags } from './mealSafety.js';
 import { newId } from './id.js';
-import { round1 } from './nutrition.js';
+import { caloriesLookOff, round1 } from './nutrition.js';
 import { SLOT_IDS } from './plan.js';
 import { MAX_NOTES, portion } from './recipes.js';
 
@@ -73,8 +73,8 @@ function toRecipe(raw) {
   if (calories < 50 || calories > 3500) return null; // not a believable single serving
   // The calories should roughly match the protein, carbs and fat (4, 4 and 9 kcal per gram). If not, the numbers are
   // not to be trusted, and a calorie tracker should not save them.
-  const fromMacros = ingredients.reduce((sum, i) => sum + 4 * i.protein + 4 * i.carbs + 9 * i.fat, 0);
-  if (Math.abs(fromMacros - calories) > 0.35 * calories + 50) return null;
+  const sum = (key) => ingredients.reduce((total, i) => total + i[key], 0);
+  if (caloriesLookOff(calories, sum('protein'), sum('carbs'), sum('fat'))) return null;
   return { id: newId(), name, servings: 1, notes: instructionsFrom(raw), ingredients, ai: true };
 }
 

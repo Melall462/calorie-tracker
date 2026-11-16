@@ -10,7 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { buildPrompt, buildRequest, readReply, validateRequest } from './plan.js';
 
 const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-sonnet-5-5';
-const DAILY_LIMIT = 40; // a week-long plan uses 7
+const DAILY_LIMIT = 10; // a week-long plan uses 7
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',

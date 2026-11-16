@@ -24,13 +24,27 @@ const PAGE = 500;
 
 const toSession = (s) => ({ user: { id: s.user.id, email: s.user.email ?? '' } });
 
+// Two different limits look alike to the person: the hourly cap on emails Nutrily may send (all users together),
+// and the cap on requests from one network address. They need different advice, so tell them apart.
+function limitKind(error) {
+  const text = String(error?.message ?? '').toLowerCase();
+  if (text.includes('email rate limit')) return 'email';
+  if (text.includes('rate limit') || text.includes('too many')) return 'requests';
+  return null;
+}
+
+// A rate-limit answer also carries `limited` so the screen can pause the button.
+const failure = (error) => ({ error: authMessage(error), ...(limitKind(error) ? { limited: limitKind(error) } : {}) });
+
 const authMessage = (error) => {
   const text = String(error?.message ?? '').toLowerCase();
   if (text.includes('invalid login')) return 'That email and password do not match.';
   if (text.includes('not confirmed')) return 'Confirm your email first. Check your inbox for the link, then sign in.';
   if (text.includes('already registered') || text.includes('already been registered')) return 'That email already has an account. Try signing in.';
   if (text.includes('at least') && text.includes('character')) return 'Use a password with at least 6 characters.';
-  if (text.includes('rate limit') || text.includes('too many')) return 'Too many attempts. Wait a minute and try again.';
+  const limit = limitKind(error);
+  if (limit === 'email') return 'Nutrily has sent a lot of emails this hour, so no more can go out for a while. Try again in about an hour.';
+  if (limit === 'requests') return 'Too many attempts from this network. Wait a few minutes and try again. Shared Wi-Fi counts as one network.';
   if (text.includes('fetch') || text.includes('network')) return "Couldn't reach the server. Check your connection and try again.";
   return error?.message || 'Something went wrong. Try again.';
 };
@@ -66,11 +80,11 @@ export function wrap(client) {
     },
     async signIn(email, password) {
       const { error } = await client.auth.signInWithPassword({ email, password });
-      return error ? { error: authMessage(error) } : {};
+      return error ? failure(error) : {};
     },
     async signUp(email, password) {
       const { data, error } = await client.auth.signUp({ email, password });
-      if (error) return { error: authMessage(error) };
+      if (error) return failure(error);
       return { needsConfirmation: !data.session }; // with "Confirm email" on, there is no session until the link is used
     },
     async signOut() {
@@ -81,7 +95,8 @@ export function wrap(client) {
       const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
       if (!error) return {}; // the same answer whether or not an account exists, so nobody can use this to find out who has one
       const text = String(error.message ?? '').toLowerCase();
-      if (text.includes('rate limit') || text.includes('too many') || text.includes('seconds')) return { error: 'Too many reset emails were requested. Wait a while and try again.' };
+      if (limitKind(error) === 'email') return { error: authMessage(error), limited: 'email' };
+      if (limitKind(error) || text.includes('seconds')) return { error: 'Too many reset emails were requested. Wait a minute or two and try again.', limited: 'requests' };
       return { error: authMessage(error) };
     },
     async setPassword(password) {

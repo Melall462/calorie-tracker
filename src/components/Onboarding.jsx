@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import Wellbeing from './Wellbeing.jsx';
+import FeedbackLink from './FeedbackLink.jsx';
 import { ACTIVITY, AIMS, PACES, SEX_OPTIONS, calculatePlan, fieldErrors, parse } from '../lib/calculator.js';
 import { round1 } from '../lib/nutrition.js';
 import { Plan } from './BodyStats.jsx';
@@ -116,6 +118,8 @@ export default function Onboarding({ initialProfile, initialPreferences, replay,
           <a className="link-btn" href="#privacy">
             Privacy policy
           </a>
+          <FeedbackLink />
+          <Wellbeing />
         </section>
       </main>
     );

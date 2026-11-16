@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { scaleProduct, scaleServings } from '../lib/barcode.js';
 import { toNumber } from '../lib/meals.js';
-import { round1 } from '../lib/nutrition.js';
+import { caloriesLookOff, round1 } from '../lib/nutrition.js';
 import { usePreferences } from '../lib/PreferencesContext.js';
 import { scanWarnings } from '../lib/preferences.js';
 
@@ -62,6 +62,11 @@ export default function ProductCard({ product, addLabel = 'Add food', onAdd, onC
   const [amount, setAmount] = useState(product.perServing ? '1' : '100');
   const warnings = scanWarnings(product, prefs);
   const qty = toNumber(amount);
+  // Database entries are sometimes wrong. If the calories do not fit the macros, say so before it is logged.
+  const looksOff =
+    product.hasNutrition &&
+    !product.custom &&
+    [product.perServing, product.per100].some((n) => n && n.calories > 0 && caloriesLookOff(n.calories, n.protein, n.carbs, n.fat));
 
   // Either set of values can be missing (a pack may list only one), so only scale what exists.
   let totals = null;
@@ -94,6 +99,11 @@ export default function ProductCard({ product, addLabel = 'Add food', onAdd, onC
       {showTitle && product.brand && <p className="muted">{product.brand}</p>}
       {note}
 
+      {looksOff && (
+        <p className="note alert" role="alert">
+          This looks off: the calories don&apos;t match the protein, carbs and fat. Check the label before you add it.
+        </p>
+      )}
       {warnings.flags.map((text) => (
         <p key={text} className="note alert" role="alert">
           {text}

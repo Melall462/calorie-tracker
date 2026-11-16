@@ -9,7 +9,7 @@ import { useCloud } from '../lib/CloudContext.js';
 import AuthForm from './AuthForm.jsx';
 import TagInput from './TagInput.jsx';
 
-const DAILY_LIMIT = 40; // matches the Edge Function
+const DAILY_LIMIT = 10; // matches the Edge Function
 
 const labelOf = (list, id) => list.find((x) => x.id === id)?.label ?? id;
 
