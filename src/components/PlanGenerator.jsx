@@ -94,7 +94,7 @@ export default function PlanGenerator({ goals, meals, onDone, onCancel }) {
         <p role="status">
           {mode === 'days' ? `Planned ${progress.done} of ${progress.total} ${progress.total === 1 ? 'day' : 'days'}…` : 'Writing your meals…'}
         </p>
-        <div className="bar" role="progressbar" aria-label="Planning progress" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} style={{ '--pct': `${progress.total ? (progress.done / progress.total) * 100 : 0}%`, '--bar-color': 'var(--forest)' }}>
+        <div className="bar" role="progressbar" aria-label="Planning progress" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done} style={{ '--pct': progress.total ? progress.done / progress.total : 0, '--bar-color': 'var(--forest)' }}>
           <span />
         </div>
         <p className="muted small">This can take a few seconds a day. Stopping keeps whatever has been planned so far.</p>

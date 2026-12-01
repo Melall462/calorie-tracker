@@ -20,7 +20,7 @@ export default function Water({ amount, goal, onChange }) {
         aria-valuemin={0}
         aria-valuemax={goal}
         aria-valuenow={amount}
-        style={{ '--pct': `${percent(amount, goal)}%`, '--bar-color': 'var(--water)' }}
+        style={{ '--pct': percent(amount, goal) / 100, '--bar-color': 'var(--water)' }}
       >
         <span />
       </div>

@@ -91,7 +91,7 @@ export default function Planner({ plan, meals, goals, focus, onAdd, onRemove, on
           aria-valuemin={0}
           aria-valuemax={goals.calories}
           aria-valuenow={totals.calories}
-          style={{ '--pct': `${percent(totals.calories, goals.calories)}%`, '--bar-color': totals.calories > goals.calories * 1.1 ? 'var(--over)' : 'var(--forest)' }}
+          style={{ '--pct': percent(totals.calories, goals.calories) / 100, '--bar-color': totals.calories > goals.calories * 1.1 ? 'var(--over)' : 'var(--forest)' }}
         >
           <span />
         </div>

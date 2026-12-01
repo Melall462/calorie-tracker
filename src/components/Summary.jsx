@@ -1,5 +1,8 @@
 import { MACROS, percent } from '../lib/nutrition.js';
 
+// Kitchen-dial ticks inside the ring: one every 5%, longer every quarter.
+const TICKS = Array.from({ length: 20 }, (_, i) => i);
+
 function Ring({ eaten, goal }) {
   const pct = goal > 0 ? (eaten / goal) * 100 : 0;
   const over = eaten > goal;
@@ -14,6 +17,21 @@ function Ring({ eaten, goal }) {
       aria-valuenow={eaten}
     >
       <circle className="ring-track" cx="40" cy="40" r="34" />
+      {TICKS.map((i) => {
+        const major = i % 5 === 0;
+        const a = (i / 20) * 2 * Math.PI;
+        const r1 = major ? 24 : 26;
+        return (
+          <line
+            key={i}
+            className={major ? 'ring-tick major' : 'ring-tick'}
+            x1={40 + r1 * Math.sin(a)}
+            y1={40 - r1 * Math.cos(a)}
+            x2={40 + 28 * Math.sin(a)}
+            y2={40 - 28 * Math.cos(a)}
+          />
+        );
+      })}
       <circle
         className={over ? 'ring-fill over' : 'ring-fill'}
         cx="40"
@@ -78,7 +96,7 @@ export default function Summary({ totals, goals }) {
               aria-valuemin={0}
               aria-valuemax={goals[m.key]}
               aria-valuenow={Math.round(totals[m.key])}
-              style={{ '--pct': `${percent(totals[m.key], goals[m.key])}%`, '--bar-color': m.color }}
+              style={{ '--pct': percent(totals[m.key], goals[m.key]) / 100, '--bar-color': m.color }}
             >
               <span />
             </div>
