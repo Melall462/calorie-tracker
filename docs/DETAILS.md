@@ -1,15 +1,17 @@
-# Nutrily
+# Nutrily: detailed notes
 
 A calorie, macro, water and weight tracker, in forest green and oat. Set daily goals, log what you eat and drink, see what you have left.
 
-This is the first version: React only, no backend. Data is saved in your browser's localStorage.
+This file holds the detailed notes. The short overview is in the [README](../README.md).
+
+Data is saved in your browser's localStorage first. A Supabase account for sync and AI planning is optional (see below).
 
 ## Run it
 
 ```bash
 npm install
 npm run dev      # the app
-npm test         # the sync engine tests
+npm test         # all test suites
 ```
 
 Then open the address Vite prints (usually http://localhost:5173). Needs Node 18 or newer.
@@ -108,10 +110,6 @@ Stored in the browser under ten keys:
 Version 1 stored a single number under `nutrily:goal`. It is carried over automatically, and entries saved before macros existed count as 0 g.
 
 Clearing your browser data deletes the log, and it doesn't sync between devices.
-
-## Deliberately left out (for now)
-
-Accounts and a database, deploying online, AI food estimates, meal planner and shopping list. See `docs/MVP.md` for the roadmap.
 
 ## How the calorie calculator works
 
